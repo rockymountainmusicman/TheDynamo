@@ -23,8 +23,9 @@ juce_add_plugin(TheDynamo
     COMPANY_NAME "uFx Audio"
     PLUGIN_MANUFACTURER_CODE Ufxa
     PLUGIN_CODE Dyno
-    FORMATS VST3
+    FORMATS VST3 AU
     PRODUCT_NAME "TheDynamo"
+    BUNDLE_ID com.ufxaudio.thedynamo
     VST3_CATEGORIES Fx Dynamics
     COPY_PLUGIN_AFTER_BUILD FALSE)
 target_sources(TheDynamo PRIVATE Source/PluginProcessor.cpp Source/PluginEntry.cpp)
