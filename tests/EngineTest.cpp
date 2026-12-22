@@ -41,6 +41,17 @@ int main()
         CHECK (std::abs (dry - 0.9f) < 1e-3f, "%s: mix 0 is the dry signal (%.4f)", v.name, dry);
     }
 
+    {   // Makeup brings the level back up after the gain reduction: +6 dB doubles the compressed output, and a new
+        // style starts at 0 dB
+        Processor p; p.loadStyleDefaults (kSnapline); p.prepare (48000);
+        const float flat = run (p, 0.9f, 1.0);
+        p.prepare (48000); p.makeupDb = 6.0206f;
+        const float made = run (p, 0.9f, 1.0);
+        CHECK (std::abs (made / flat - 2.0f) < 0.02f, "makeup +6 dB doubles the output (%.3f vs %.3f)", made, flat);
+        p.loadStyleDefaults (kGlowTube);
+        CHECK (p.makeupDb.load() == 0.0f, "a new style starts with makeup at 0 dB");
+    }
+
     {   // a FET limiter at 20:1 holds the level much tighter than at 4:1
         Processor p; p.loadStyleDefaults (9); p.prepare (48000);
         p.mode = 0; const float four = run (p, 0.9f, 1.0);
