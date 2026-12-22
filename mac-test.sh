@@ -21,12 +21,10 @@ ok "app is in Applications / uFx Audio" '[ -d "$U" ]'; codesign --verify --deep 
 ok "one receipt" '[ "$(pkgutil --pkgs | grep -c com.ufxaudio.uninstaller)" = 1 ]'; ls -la "$A" "$HOME/Desktop"; bash "$T" list
 sudo cp -R "$P/VST3/uFx Audio/TheDynamo.vst3" "$P/VST3/"
 run(){ osascript "$U/Contents/Resources/Scripts/main.scpt" "$T" "$@"; }
-echo "- DIAG"; env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin bash -x "$T" zip /tmp/diag.zip library,sessions ModularDAW OctaveFuzz 2>&1 | grep -E "zip|find|m=|n=|locale|error" | tail -40
-mkdir -p q/Bü && echo 1 > q/Bü/ü.txt && (cd q; for l in "" C.UTF-8 en_US.UTF-8; do for f in "" "-UN=UTF8"; do rm -f ../q.zip; LC_ALL=$l /usr/bin/zip -q -r -1 $f ../q.zip . ; echo "D zip lc=$l flag=$f rc=$?"; LC_ALL=$l /usr/bin/unzip -tqq ../q.zip; echo "D test rc=$?"; LC_ALL=$l /usr/bin/unzip -Z1 ../q.zip | grep -vc '/$'; done; done); zip -h2 | grep -i utf; type zip unzip
 echo "- one product, files kept"; run keep keep OctaveFuzz
 ok "Octave Fuzz gone" '[ ! -e "$P/VST3/uFx Audio/$O.vst3" ] && [ ! -e "$P/Components/$O.component" ] && [ ! -e "$A/$O.app" ] && [ ! -L "$HOME/Desktop/$O" ] && [ ! -e "$L/Application Support/$O" ] && ! pkgutil --pkgs | grep octavefuzz'
 ok "TheDynamo, presets, uninstaller and others stay" '[ -d "$P/VST3/uFx Audio/TheDynamo.vst3" ] && [ -d "$P/Components/TheDynamo.component" ] && [ -d "$U" ] && [ -f "$D/uFx Presets/$O/Lead ü 100%.ufxpreset" ] && others'
-echo "- a zip that cannot be made stops it"; chmod 000 "$D/Modular DAW/Sessions/Song/Reel 1/take.wav"; run zip zip all; chmod 644 "$D/Modular DAW/Sessions/Song/Reel 1/take.wav"
+echo "- a zip that cannot be made stops it"; chmod 000 "$D/Modular DAW/Sessions/Song/Reel 1/take.wav"; run zip zip all; echo "  exit code $?"; chmod 644 "$D/Modular DAW/Sessions/Song/Reel 1/take.wav"
 ok "nothing removed" '[ -d "$P/VST3/uFx Audio/TheDynamo.vst3" ] && [ -f "$L/The Workshop/IRs/cab.wav" ] && ! ls "$HOME"/Desktop/*.zip 2>/dev/null'
 echo "- pictures"; open "$U"; sleep 6; screencapture -x out/1.png; osascript -e 'tell application "System Events" to keystroke return' && sleep 3 && screencapture -x out/2.png; pkill -f "uFx Uninstaller.app/Contents/MacOS"; sleep 1
 echo "- everything, in a zip"; inst; cp "$T" /tmp/u.sh; run zip zip all

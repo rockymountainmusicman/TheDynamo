@@ -204,9 +204,7 @@ with zipfile.ZipFile(out) as z:
 PY
 )"
     elif command -v zip >/dev/null && command -v unzip >/dev/null; then
-        local utf=""; case "$(zip -h2 2>/dev/null)" in *UN=UTF8*) utf="-UN=UTF8";; esac      # so names with accents open right everywhere
-        # shellcheck disable=SC2086
-        ( cd "$stage/z" && zip -q -r -1 $utf "$stage/out.zip" . ) && unzip -tqq "$stage/out.zip" >/dev/null 2>&1 \
+        ( cd "$stage/z" && zip -q -r -1 "$stage/out.zip" . ) && unzip -tqq "$stage/out.zip" >/dev/null 2>&1 \
             && m="$(unzip -Z1 "$stage/out.zip" | grep -vc '/$')"
     else echo "The zip or python3 program is needed to make a zip" >&2; fi
     if [ "${m:-none}" = "$n" ] && mv "$stage/out.zip" "$out"; then rm -rf "$stage"; echo "Saved $((n - 1)) files in $out"; return 0; fi
