@@ -19,7 +19,7 @@ jobs:
         with: { name: win, path: out }
   mac:
     if: ${{ !contains(github.event.head_commit.message, 'windows only') }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
