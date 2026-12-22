@@ -36,4 +36,13 @@ mkdir z; ditto -x -k "$Z" z; ok "zip holds all of it" '[ -f "z/App data/The Work
 ok "plugins, app, uninstaller and receipts gone" '[ ! -e "$P/VST3/uFx Audio" ] && [ ! -e "$P/VST3/TheDynamo.vst3" ] && [ ! -e "$A" ] && ! pkgutil --pkgs | grep com.ufxaudio'
 ok "own files moved out" '[ ! -e "$D/uFx Presets" ] && [ ! -e "$D/Modular DAW" ] && [ ! -e "$L/The Workshop" ] && [ ! -e "$L/uFx Audio/Modular DAW" ]'; sudo ls "$HOME/.Trash"
 ok "nothing else touched" others
+echo "- clicked through, with the password question"
+inst; mine; rm -f "$HOME"/Desktop/*.zip; sudo dscl . -passwd /Users/$USER test1234 2>&1 || sudo sysadminctl -resetPasswordFor $USER -newPassword test1234 2>&1 | tail -1
+sudo env -i /bin/bash "$T" show system TheDynamo | grep -q TheDynamo; ok "works as root without a home folder" "[ $? = 0 ]"
+open "$U"; sleep 4
+se(){ osascript -e "tell application \"System Events\" to $1" 2>&1; sleep 2; }
+btn(){ se "tell process \"uFx Uninstaller\" to click button \"$1\" of window 1"; }
+se 'keystroke "Ever"'; screencapture -x out/c1.png; btn Next; screencapture -x out/c2.png; btn "Save in a zip"; screencapture -x out/c3.png; btn Keep; screencapture -x out/c4.png; btn Remove; sleep 3; screencapture -x out/c5.png
+se 'keystroke "test1234"'; se 'keystroke return'; sleep 8; screencapture -x out/c6.png; se 'keystroke "test1234"'; se 'keystroke return'; sleep 5; screencapture -x out/c7.png
+ok "clicked: products gone, zip made, sessions kept" '[ ! -e "$P/VST3/uFx Audio" ] && [ ! -e "$A" ] && ls "$HOME"/Desktop/*.zip && [ ! -e "$L/The Workshop/IRs" ] && [ -f "$D/Modular DAW/Sessions/Song/session.mdaw" ]'
 [ $bad = 0 ] && echo ALL PASSED; exit $bad

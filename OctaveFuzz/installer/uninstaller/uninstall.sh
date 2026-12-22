@@ -13,7 +13,7 @@ export LC_ALL="${LC_ALL:-${LANG:-C.UTF-8}}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 list="$here/products.txt"
 mac=""; [ "$(uname -s)" = Darwin ] && mac=1
-home="${HOME:?}"; home="${home%/}"
+home="${HOME:-}"; [ -n "$home" ] || [ -z "$mac" ] || [ "$(id -u)" != 0 ] || home=/var/root; home="${home%/}"
 case "$home" in /?*) ;; *) echo "No home folder" >&2; exit 1;; esac
 
 xdg_dir() {   # the user's own Documents or Desktop folder, wherever they put it
