@@ -1,6 +1,6 @@
 name: Uninstaller test
 on: { push: { branches: [uninstaller-test] } }
-concurrency: { group: uninstaller-test, cancel-in-progress: true }
+concurrency: { group: "uninstaller-test-${{ github.sha }}" }
 permissions: { contents: read, actions: read }
 jobs:
   windows:

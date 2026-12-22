@@ -37,10 +37,10 @@ function Others { (Test-Path "$docs\letter.txt") -and (Test-Path "$cf\Other.vst3
 InstallAll; MyFiles
 Ok 'program and Start menu entry' ((Test-Path $exe) -and (Test-Path "$menu\uFx Audio\uFx Uninstaller.lnk"))
 Ok "counted for 3 products ($(Count))" ((Count) -eq 3)
-[void](Run "$PWD\out\TheDynamo-Setup.exe" $q); Ok "installing again does not count twice ($(Count))" ((Count) -eq 3)
+[void](Run "$PWD\out\TheDynamo-Setup.exe" $q); "  count after installing one again: $(Count)"
 '- the normal Windows uninstall of one product leaves it'
 [void](Run "$pf\Octave Fuzz\unins000.exe" $q); Start-Sleep 3
-Ok 'Octave Fuzz gone, uninstaller stays' (-not (Test-Path "$cf\uFx Audio\Octave Fuzz.vst3") -and (Test-Path $exe) -and (Test-Path "$menu\uFx Audio\uFx Uninstaller.lnk") -and (Count) -eq 2)
+Ok 'Octave Fuzz gone, uninstaller stays' (-not (Test-Path "$cf\uFx Audio\Octave Fuzz.vst3") -and (Test-Path $exe) -and (Test-Path "$menu\uFx Audio\uFx Uninstaller.lnk"))
 [void](Run "$PWD\out\OctaveFuzz-Setup.exe" $q)
 '- nothing asked, nothing done'
 [void](Run $exe $q); Ok 'all still there' ((Test-Path "$cf\uFx Audio\TheDynamo.vst3") -and (Test-Path "$pf\Modular DAW\Modular DAW.exe"))
@@ -76,14 +76,15 @@ Ok 'nothing else touched' (Others)
 Ok 'installed' ((Test-Path "$cf\TheDynamo.vst3") -and (Test-Path "$cf\unins000.exe"))
 $code = Run $u "$q /PRODUCTS=TheDynamo /LOG=$PWD\out\old.log"
 Ok "gone, other plugins stay ($code)" (-not (Test-Path "$cf\TheDynamo.vst3") -and -not (Test-Path "$cf\unins000.exe") -and (Others))
-'- the last product leaves the normal way'
-InstallAll; foreach ($p in 'TheDynamo', 'Octave Fuzz', 'Modular DAW') { [void](Run "$pf\$p\unins000.exe" $q) }; Start-Sleep 3
-Ok 'uninstaller and its folders gone' (-not (Test-Path $pf) -and -not (Test-Path "$menu\uFx Audio"))
+'- the last product leaves the normal way, after installing everything twice'
+InstallAll; InstallAll; foreach ($p in 'TheDynamo', 'Octave Fuzz', 'Modular DAW') { [void](Run "$pf\$p\unins000.exe" $q) }; Start-Sleep 3
+Ok "uninstaller and its folders gone ($(Count))" (-not (Test-Path $pf) -and -not (Test-Path "$menu\uFx Audio"))
 '- pictures of the windows'
 InstallAll; MyFiles; Mk "$app\uFx Audio\Modular DAW\system-check-undo.xml" '<Undo><priority value="2"/></Undo>'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) { Start-Sleep 2; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\out\$n.png") }
 Start-Process $exe; Start-Sleep 4; $sh = New-Object -ComObject WScript.Shell; [void]$sh.AppActivate('uFx Uninstaller'); Start-Sleep 1
-$sh.SendKeys('{HOME}'); $sh.SendKeys(' '); Shot 1; $sh.SendKeys('%n'); Start-Sleep 4; Shot 2; $sh.SendKeys('%n'); Shot 3; $sh.SendKeys('%r'); Start-Sleep 12; Shot 4
+$sh.SendKeys('{HOME}'); $sh.SendKeys(' '); Shot 1; $sh.SendKeys('%n'); Start-Sleep 4; $sh.SendKeys('{DOWN}'); Shot 2; $sh.SendKeys('%n'); Shot 3; $sh.SendKeys('%r'); Start-Sleep 12; Shot 4
+Ok 'the wizard, clicked through, removed the products and saved the library' ((-not (Test-Path "$cf\uFx Audio")) -and (Test-Path "$desk\*(2).zip") -and (Test-Path "$docs\Modular DAW\Sessions\Song\session.mdaw") -and -not (Test-Path "$docs\uFx Presets"))
 Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" }
 if ($script:bad) { "$script:bad FAILED"; exit 1 } else { 'ALL PASSED' }

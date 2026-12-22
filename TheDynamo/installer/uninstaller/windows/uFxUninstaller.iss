@@ -339,6 +339,8 @@ begin
   Result := TPanel.Create(FilesPage);
   Result.Parent := FilesPage.Surface;
   Result.BevelOuter := bvNone;
+  Result.ParentBackground := False;
+  Result.Color := clWindow;
   Result.SetBounds(0, Top, FilesPage.SurfaceWidth, ScaleY(94));
   T := TNewStaticText.Create(FilesPage);
   T.Parent := Result; T.Caption := Title; T.Font.Style := [fsBold];
@@ -445,6 +447,8 @@ begin
       AddPaths(L, Products[Found[I]], 'programs');
       AddPaths(L, Products[Found[I]], 'settings');
       for K := 0 to L.Count - 1 do Result := Result + Space + L[K] + NewLine;
+      if (L.Count = 0) and not Installed(Products[Found[I]]) and (Choice('library') = 'keep') then
+        Result := Result + Space + 'nothing to remove, because you keep its files' + NewLine;
       L.Free;
     end;
   ZipFile := '';
@@ -608,6 +612,8 @@ begin
   if CurPageID <> wpFinished then Exit;
   if Problems = '' then S := 'The uFx Audio products you picked are gone.'
   else S := 'Some things could not be removed. Close your DAW and any uFx app, then try again:' + #13#10#13#10 + Problems;
+  if (LibThere and (Choice('library') = 'keep')) or (SesThere and (Choice('sessions') = 'keep')) then
+    S := S + #13#10#13#10 + 'The files you chose to keep are where they were.';
   if ZipFile <> '' then S := S + #13#10#13#10 + 'Your files are saved in:' + #13#10 + ZipFile;
   if (Choice('library') <> 'keep') or (Choice('sessions') <> 'keep') then
     S := S + #13#10#13#10 + 'What you removed of your own files is in the Recycle Bin until you empty it.';
