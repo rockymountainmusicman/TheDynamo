@@ -1,0 +1,31 @@
+name: Uninstaller test
+on: { push: { branches: [uninstaller-test] } }
+concurrency: { group: uninstaller-test, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  windows:
+    if: ${{ !contains(github.event.head_commit.message, 'mac only') }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: choco install innosetup -y --no-progress | Select-Object -Last 3
+      - run: gh run download 50971275396 -R ${{ github.repository }} -n TheDynamo-Windows -D real
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: ./win-test.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: win, path: out }
+  mac:
+    if: ${{ !contains(github.event.head_commit.message, 'windows only') }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: gh run download 50971275381 -R ${{ github.repository }} -n TheDynamo-Mac -D real
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: bash mac-test.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: mac, path: out }
