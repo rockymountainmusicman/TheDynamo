@@ -1,4 +1,4 @@
-# TheDynamo by uFx Audio
+# TheDynamo by Umberfield Audio
 
 TheDynamo is one VST3 dynamics plugin with 23 styles: tube vari-mu, optical, FET, diode-bridge and VCA compressors,
 broadcast limiters, a modern program compressor, a three-band optical, a twin gate and a transient shaper. Every style
@@ -7,7 +7,7 @@ sets its own detector, release behaviour, knee, colour and controls, and the fac
 The same engine (`Source/dsp/DynamoEngine.h`) and face (`Source/DynamoFace.h`) also run inside the Modular DAW editions
 (an insert or rack unit) and inside The Workshop, so a setting sounds the same in all three.
 
-The names are uFx Audio originals. The styles are modelled on the behaviour of classic hardware types, and no
+The names are Umberfield Audio originals. The styles are modelled on the behaviour of classic hardware types, and no
 manufacturer's names, logos or faceplates are used.
 
 ## The styles
@@ -64,7 +64,7 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 The plugin is built to `build/TheDynamo_artefacts/Release/VST3/TheDynamo.vst3`. On Windows, copy it to
-`C:\Program Files\Common Files\VST3\uFx Audio`, or run the installer.
+`C:\Program Files\Common Files\VST3\Umberfield Audio`, or run the installer.
 
 ## GitHub build and installer
 
@@ -78,10 +78,10 @@ the shared VST3 folder. Download it from the run's **TheDynamo-Setup** artifact.
 
 Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
 
-- **TheDynamo-Windows** (from *Build*): run `TheDynamo-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`.
-  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **TheDynamo-Windows** (from *Build*): run `TheDynamo-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\Umberfield Audio`.
+  A copy from before the Umberfield Audio folder is removed. The bare VST3 is in the download too.
 - **TheDynamo-Mac** (from *Build Mac*): open `TheDynamo-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
   Unit (Logic, GarageBand). It is not signed with an Apple developer account, so the first time macOS
   blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
-- **TheDynamo-Linux** (from *Build*): unpack `TheDynamo-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`.
+- **TheDynamo-Linux** (from *Build*): unpack `TheDynamo-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/Umberfield Audio`.
   `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
