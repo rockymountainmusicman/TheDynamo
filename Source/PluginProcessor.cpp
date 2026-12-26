@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "bookends/BookendsStrip.h"
 
 juce::AudioProcessorValueTreeState::ParameterLayout TheDynamoProcessor::layout()
 {
@@ -30,7 +31,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout TheDynamoProcessor::layout()
 TheDynamoProcessor::TheDynamoProcessor()
     : AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true)
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      state (*this, nullptr, "TheDynamo", layout())
+      state (*this, nullptr, "TheDynamo", umberfield::Bookends::with (layout()))
 {
     for (int i = 0; i < dynamo::kParams; ++i) params[(size_t) i] = state.getParameter (dynamo::paramInfo()[(size_t) i].id);
     pull();
@@ -38,6 +39,7 @@ TheDynamoProcessor::TheDynamoProcessor()
 
 void TheDynamoProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (b);
     juce::ScopedNoDenormals noDenormals;
     pull();
     const int n = b.getNumSamples();
@@ -57,6 +59,7 @@ void TheDynamoProcessor::getStateInformation (juce::MemoryBlock& dest)
 }
 void TheDynamoProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto x = getXmlFromBinary (data, size)) if (x->hasTagName (state.state.getType())) state.replaceState (juce::ValueTree::fromXml (*x));
 }
 
@@ -104,5 +107,5 @@ struct DynamoEditor final : juce::AudioProcessorEditor
 };
 }
 
-juce::AudioProcessorEditor* TheDynamoProcessor::createEditor() { return new DynamoEditor (*this); }
+juce::AudioProcessorEditor* TheDynamoProcessor::createEditor() { return umberfield::withBookends (new DynamoEditor (*this), state); }
 

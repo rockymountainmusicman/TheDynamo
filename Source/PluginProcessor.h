@@ -4,13 +4,14 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/DynamoEngine.h"
 #include "DynamoFace.h"
+#include "bookends/Bookends.h"
 
 class TheDynamoProcessor final : public juce::AudioProcessor
 {
 public:
     TheDynamoProcessor();
 
-    void prepareToPlay (double sampleRate, int) override { engine.prepare (sampleRate); pull(); }
+    void prepareToPlay (double sampleRate, int) override { bookends.prepare (sampleRate); engine.prepare (sampleRate); pull(); }
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout& l) const override
     {
@@ -35,6 +36,7 @@ public:
 
     dynamo::Processor engine;
     juce::AudioProcessorValueTreeState state;
+    umberfield::Bookends bookends { *this, state };   // the pedal's booster and Fetzer Valve, around the whole plugin
     std::array<juce::RangedAudioParameter*, dynamo::kParams> params {};
 
     // the host parameters onto the engine (each block)
